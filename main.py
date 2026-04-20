@@ -1,0 +1,29 @@
+from flask import Flask, render_template, request
+from datetime import datetime
+app = Flask(__name__)
+@app.route("/")
+def home():
+    return render_template("index.html") # this serves the HTML file
+@app.route("/calculate", methods=["POST"])
+def calculate_age():
+    try:
+        # fetch the birth year from the form
+        birth_year = int(request.form.get("birth_year"))
+
+        # get the current year
+        current_year = datetime.now().year
+
+        # validate the birth year
+        if birth_year > current_year or birth_year < 1900:
+            return render_template("index.html", error="Please enter a valid year (1900 - current year).")
+        
+        # calculate age
+        age = current_year - birth_year
+
+        # pass the age to the template
+        return render_template("index.html", age=age)
+    except ValueError:
+        # Handle non-integer input
+        return render_template("index.html", error="Please enter a valid number")
+if __name__ == "__main__":
+    app.run(debug=True)
